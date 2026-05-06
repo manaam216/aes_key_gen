@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Build Windows executable with MinGW
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 MinGW-w64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+
+      - name: Build with MinGW-w64
+        shell: msys2 {0}
+        run: |
+          windres keygen.rc keygen_res.o
+          gcc keygen.c keygen_res.o -O2 -s -o GemnsKeyGen.exe -ladvapi32 -luser32 -lgdi32 -mwindows
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: GemnsKeyGen-windows-mingw
+          path: GemnsKeyGen.exe
